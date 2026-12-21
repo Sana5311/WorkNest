@@ -4,7 +4,7 @@ import {
     Route,
     Navigate
 } from "react-router-dom";
-
+import Projects from "./pages/projects/Projects";
 import { Toaster } from "react-hot-toast";
 
 // Authentication
@@ -132,56 +132,53 @@ function App() {
 
                     {/* Admin Protected Routes */}
 
-                    <Route
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["admin"]}
-                            />
-                        }
-                    >
+                    <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
 
-                        <Route
-                            path="/admin/dashboard"
-                            element={<AdminDashboard />}
-                        />
+    <Route
+        path="/admin/dashboard"
+        element={<AdminDashboard />}
+    />
 
-                    </Route>
+    <Route
+        path="/admin/projects"
+        element={<Projects />}
+    />
+
+</Route>
 
 
                     {/* Manager Protected Routes */}
 
-                    <Route
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["manager"]}
-                            />
-                        }
-                    >
+                    <Route element={<ProtectedRoute allowedRoles={["manager"]} />}>
 
-                        <Route
-                            path="/manager/dashboard"
-                            element={<ManagerDashboard />}
-                        />
+    <Route
+        path="/manager/dashboard"
+        element={<ManagerDashboard />}
+    />
 
-                    </Route>
+    <Route
+        path="/manager/projects"
+        element={<Projects />}
+    />
+
+</Route>
 
 
                     {/* Developer Protected Routes */}
 
-                    <Route
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["developer"]}
-                            />
-                        }
-                    >
+                    <Route element={<ProtectedRoute allowedRoles={["developer"]} />}>
 
-                        <Route
-                            path="/developer/dashboard"
-                            element={<DeveloperDashboard />}
-                        />
+    <Route
+        path="/developer/dashboard"
+        element={<DeveloperDashboard />}
+    />
 
-                    </Route>
+    <Route
+        path="/developer/projects"
+        element={<Projects />}
+    />
+
+</Route>
 
 
                     {/* Invalid URL Redirect */}

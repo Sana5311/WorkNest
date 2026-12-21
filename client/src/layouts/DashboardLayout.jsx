@@ -237,7 +237,8 @@ const DashboardLayout = ({
 
                             // Only Dashboard is enabled for now
                             const available =
-                                item.name === "Dashboard";
+    item.name === "Dashboard" ||
+    item.path.endsWith("/projects");
 
                             if (!available) {
 

@@ -5,6 +5,7 @@ import {
     CheckCircle
 } from "lucide-react";
 
+import useProjectStats from "../../hooks/useProjectStats";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 
@@ -12,10 +13,20 @@ const ManagerDashboard = () => {
 
     const { user } = useAuth();
 
+    // Fetch project statistics
+    const {
+        stats: projectStats,
+        loading: projectsLoading,
+        error: projectsError
+    } = useProjectStats();
+
+    // Dashboard statistics
     const stats = [
         {
             title: "Assigned Projects",
-            value: "—",
+            value: projectsLoading || projectsError
+                ? "—"
+                : projectStats?.total ?? 0,
             icon: FolderKanban,
             color: "bg-indigo-100 text-indigo-600"
         },
@@ -57,6 +68,13 @@ const ManagerDashboard = () => {
 
             </div>
 
+            {/* Project Error Message */}
+
+            {projectsError && (
+                <p className="text-sm text-red-600 mb-4">
+                    {projectsError}
+                </p>
+            )}
 
             {/* Statistics Cards */}
 
@@ -108,7 +126,6 @@ const ManagerDashboard = () => {
                 })}
 
             </div>
-
 
             {/* Pending Task Reviews */}
 

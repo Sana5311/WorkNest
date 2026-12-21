@@ -3,15 +3,23 @@ import {
     Activity,
     ClipboardCheck,
     CheckCircle,
-    Calendar
+    Calendar,
+    FolderKanban
 } from "lucide-react";
 
+import useProjectStats from "../../hooks/useProjectStats";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 
 const DeveloperDashboard = () => {
 
     const { user } = useAuth();
+
+    const {
+        stats: projectStats,
+        loading: projectsLoading,
+        error: projectsError
+    } = useProjectStats();
 
     const stats = [
         {
@@ -37,6 +45,14 @@ const DeveloperDashboard = () => {
             value: "—",
             icon: CheckCircle,
             color: "bg-green-100 text-green-600"
+        },
+        {
+            title: "Assigned Projects",
+            value: projectsLoading || projectsError
+                ? "—"
+                : projectStats.total,
+            icon: FolderKanban,
+            color: "bg-indigo-100 text-indigo-600"
         }
     ];
 
@@ -58,6 +74,13 @@ const DeveloperDashboard = () => {
 
             </div>
 
+            {/* Project Error Message */}
+
+            {projectsError && (
+                <p className="text-sm text-red-600 mb-4">
+                    {projectsError}
+                </p>
+            )}
 
             {/* Statistics Cards */}
 
@@ -109,7 +132,6 @@ const DeveloperDashboard = () => {
                 })}
 
             </div>
-
 
             {/* Upcoming Deadlines */}
 
