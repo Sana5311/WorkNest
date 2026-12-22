@@ -1,7 +1,9 @@
+import { logActivity } from "../utils/events.js";
+import { listQuery } from "../utils/listQuery.js";
 import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import User from "../models/User.js";
-
+import Task from "../models/Task.js";
 // Helper function to generate errors
 const fail = (status, message) => {
     const error = new Error(message);
@@ -90,6 +92,7 @@ const accessFilter = (user) => {
 
 export const createProject = async(req, res, next) => {
     try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) fail(400, "A JSON object is required");
         if (req.user.role !== "admin") {
             fail(403, "Only administrators can create projects");
         }
@@ -119,6 +122,7 @@ export const createProject = async(req, res, next) => {
             createdBy: req.user._id
         });
 
+        await logActivity(req.user._id, "project.create", project._id, undefined, `Created project "${project.name}"`);
         const result = await populateProject(
             Project.findById(project._id)
         );
@@ -140,16 +144,16 @@ export const createProject = async(req, res, next) => {
 
 export const getProjects = async(req, res, next) => {
     try {
-        const filter = accessFilter(req.user);
-
-        const projects = await populateProject(
-            Project.find(filter)
-            .sort({ createdAt: -1 })
-        );
+        const options = listQuery(req.query, ["name", "description"], ["Not Started", "In Progress", "On Hold", "Completed"]);
+        const filter = { ...accessFilter(req.user), ...options.filter };
+        const query = Project.find(filter).sort(options.sort);
+        if (options.paginated) query.skip((options.page - 1) * options.limit).limit(options.limit);
+        const [projects, total] = await Promise.all([populateProject(query), Project.countDocuments(filter)]);
 
         res.status(200).json({
             success: true,
             count: projects.length,
+            total, page: options.paginated ? options.page : 1,
             projects
         });
 
@@ -191,6 +195,7 @@ export const getProjectById = async(req, res, next) => {
 
 export const updateProject = async(req, res, next) => {
     try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) fail(400, "A JSON object is required");
         if (!["admin", "manager"].includes(req.user.role)) {
             fail(403, "You cannot update projects");
         }
@@ -248,9 +253,41 @@ export const updateProject = async(req, res, next) => {
             project.deadline < project.startDate) {
             fail(400, "Invalid project dates");
         }
+        const assignedTasks = await Task.find({
+            project: project._id
+        }).select("assignedTo startDate deadline");
 
+        const teamIds = project.teamMembers.map(String);
+
+        for (const task of assignedTasks) {
+
+            if (!teamIds.includes(String(task.assignedTo))) {
+                fail(400, "Cannot remove a developer with assigned tasks");
+            }
+
+            if (
+                task.startDate < project.startDate ||
+                task.deadline > project.deadline
+            ) {
+                fail(400, "Project dates must include existing task dates");
+            }
+        }
+
+        if (
+            project.status === "Completed" &&
+            assignedTasks.length > 0 &&
+            await Task.exists({
+                project: project._id,
+                status: { $ne: "Completed" }
+            })
+        ) {
+            fail(400, "Complete all tasks before completing the project");
+        }
         // Save with schema validation
+        if (project.status === "Completed" && assignedTasks.length === 0) project.progress = 100;
+        else if (assignedTasks.length === 0) project.progress = 0;
         await project.save();
+        await logActivity(req.user._id, "project.update", project._id, undefined, `Updated project "${project.name}"`);
 
         const result = await populateProject(
             Project.findById(project._id)
@@ -272,9 +309,22 @@ export const updateProject = async(req, res, next) => {
 // ==========================================
 
 export const deleteProject = async(req, res, next) => {
+
     try {
+
         if (req.user.role !== "admin") {
             fail(403, "Only administrators can delete projects");
+        }
+
+        const taskExists = await Task.exists({
+            project: req.params.id
+        });
+
+        if (taskExists) {
+            fail(
+                400,
+                "Delete associated tasks before deleting this project"
+            );
         }
 
         const project = await Project.findByIdAndDelete(
@@ -285,6 +335,7 @@ export const deleteProject = async(req, res, next) => {
             fail(404, "Project not found");
         }
 
+        await logActivity(req.user._id, "project.delete", project._id, undefined, `Deleted project "${project.name}"`);
         res.status(200).json({
             success: true,
             message: "Project deleted successfully"

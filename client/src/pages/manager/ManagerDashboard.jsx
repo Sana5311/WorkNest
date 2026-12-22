@@ -1,3 +1,4 @@
+
 import {
     FolderKanban,
     ListTodo,
@@ -6,6 +7,7 @@ import {
 } from "lucide-react";
 
 import useProjectStats from "../../hooks/useProjectStats";
+import useTaskStats from "../../hooks/useTaskStats";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 
@@ -20,6 +22,16 @@ const ManagerDashboard = () => {
         error: projectsError
     } = useProjectStats();
 
+    // Fetch task statistics
+    const {
+        stats: taskStats,
+        loading: tasksLoading,
+        error: tasksError
+    } = useTaskStats();
+
+    const taskValue = value =>
+        tasksLoading || tasksError ? "—" : value;
+
     // Dashboard statistics
     const stats = [
         {
@@ -32,19 +44,19 @@ const ManagerDashboard = () => {
         },
         {
             title: "Active Tasks",
-            value: "—",
+            value: taskValue(taskStats.inProgress),
             icon: ListTodo,
             color: "bg-blue-100 text-blue-600"
         },
         {
             title: "Pending Reviews",
-            value: "—",
+            value: taskValue(taskStats.review),
             icon: ClipboardCheck,
             color: "bg-amber-100 text-amber-600"
         },
         {
             title: "Completed Tasks",
-            value: "—",
+            value: taskValue(taskStats.completed),
             icon: CheckCircle,
             color: "bg-green-100 text-green-600"
         }
@@ -73,6 +85,14 @@ const ManagerDashboard = () => {
             {projectsError && (
                 <p className="text-sm text-red-600 mb-4">
                     {projectsError}
+                </p>
+            )}
+
+            {/* Task Error Message */}
+
+            {tasksError && (
+                <p className="mb-4 text-sm text-red-600">
+                    {tasksError}
                 </p>
             )}
 

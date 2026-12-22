@@ -119,7 +119,7 @@ const Register = () => {
                     </div>
 
                     <h1 className="text-2xl font-bold">
-                        ProjectFlow
+                        WorkNest
                     </h1>
 
                 </div>
@@ -165,7 +165,7 @@ const Register = () => {
                 </div>
 
                 <p className="text-slate-500 text-sm">
-                    © 2026 ProjectFlow
+                    © 2026 WorkNest
                 </p>
 
             </div>
@@ -189,7 +189,7 @@ const Register = () => {
                         </div>
 
                         <h1 className="text-2xl font-bold">
-                            ProjectFlow
+                            WorkNest
                         </h1>
 
                     </div>
@@ -199,7 +199,7 @@ const Register = () => {
                     </h2>
 
                     <p className="text-slate-500 mt-2">
-                        Get started with ProjectFlow.
+                        Get started with WorkNest.
                     </p>
 
                     <form

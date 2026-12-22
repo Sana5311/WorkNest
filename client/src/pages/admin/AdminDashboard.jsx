@@ -1,3 +1,4 @@
+
 import {
     FolderKanban,
     Activity,
@@ -8,6 +9,7 @@ import {
 } from "lucide-react";
 
 import useProjectStats from "../../hooks/useProjectStats";
+import useTaskStats from "../../hooks/useTaskStats";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
@@ -23,6 +25,16 @@ const AdminDashboard = () => {
         loading: projectsLoading,
         error: projectsError
     } = useProjectStats();
+
+    // Fetch actual task statistics
+    const {
+        stats: taskStats,
+        loading: tasksLoading,
+        error: tasksError
+    } = useTaskStats();
+
+    const taskValue = value =>
+        tasksLoading || tasksError ? "—" : value;
 
     // Dashboard statistics
     const stats = [
@@ -52,7 +64,7 @@ const AdminDashboard = () => {
         },
         {
             title: "Pending Tasks",
-            value: "—",
+            value: taskValue(taskStats.pending),
             icon: Clock,
             color: "bg-amber-100 text-amber-600"
         },
@@ -64,7 +76,7 @@ const AdminDashboard = () => {
         },
         {
             title: "Overdue Tasks",
-            value: "—",
+            value: taskValue(taskStats.overdue),
             icon: AlertCircle,
             color: "bg-red-100 text-red-600"
         }
@@ -89,13 +101,21 @@ const AdminDashboard = () => {
 
             </div>
 
-            {/* Error Message */}
+            {/* Project Error Message */}
 
             {projectsError && (
                 <div className="mb-6 rounded-lg bg-red-50
                                 p-4 text-sm text-red-600">
                     {projectsError}
                 </div>
+            )}
+
+            {/* Task Error Message */}
+
+            {tasksError && (
+                <p className="mb-4 text-sm text-red-600">
+                    {tasksError}
+                </p>
             )}
 
             {/* Statistics Cards */}

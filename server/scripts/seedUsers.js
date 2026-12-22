@@ -33,6 +33,7 @@ const seedUsers = async() => {
         // Validate demo passwords
         for (const user of demoUsers) {
             if (!user.password ||
+                user.password.startsWith("CHOOSE_A_STRONG_") ||
                 user.password.length < 8 ||
                 Buffer.byteLength(user.password, "utf8") > 72
             ) {

@@ -1,199 +1,40 @@
-import {
-    BrowserRouter,
-    Routes,
-    Route,
-    Navigate
-} from "react-router-dom";
-import Projects from "./pages/projects/Projects";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-
-// Authentication
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-
-// Authentication pages
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
+import Projects from "./pages/projects/Projects";
+import Tasks from "./pages/tasks/Tasks";
+import { WorkspaceDashboard, AnalyticsPage, TeamPage, NotificationsPage, ActivityPage } from "./pages/workspace/WorkspacePages";
 
-// Dashboard pages
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import ManagerDashboard from "./pages/manager/ManagerDashboard";
-import DeveloperDashboard from "./pages/developer/DeveloperDashboard";
-
-
-// Common loading component
-const LoadingScreen = () => {
-    return (
-        <div className="min-h-screen flex items-center
-            justify-center bg-slate-50">
-
-            <p className="text-indigo-600 font-semibold">
-                Loading...
-            </p>
-
-        </div>
-    );
-};
-
-
-// Redirect users according to authentication status
-const HomeRedirect = () => {
-
+function HomeRedirect() {
     const { user, loading } = useAuth();
-
-    if (loading) {
-        return <LoadingScreen />;
-    }
-
-    if (!user) {
-        return <Navigate to="/login" replace />;
-    }
-
-    return (
-        <Navigate
-            to={`/${user.role}/dashboard`}
-            replace
-        />
-    );
-};
-
-
-// Prevent logged-in users from accessing login/register
-const PublicRoute = ({ children }) => {
-
-    const { user, loading } = useAuth();
-
-    if (loading) {
-        return <LoadingScreen />;
-    }
-
-    if (user) {
-        return (
-            <Navigate
-                to={`/${user.role}/dashboard`}
-                replace
-            />
-        );
-    }
-
-    return children;
-};
-
-
-// Main application
-function App() {
-
-    return (
-
-        <BrowserRouter>
-
-            <AuthProvider>
-
-                {/* Toast Notifications */}
-
-                <Toaster
-                    position="top-right"
-                    toastOptions={{
-                        duration: 3000
-                    }}
-                />
-
-
-                <Routes>
-
-                    {/* Home Route */}
-
-                    <Route
-                        path="/"
-                        element={<HomeRedirect />}
-                    />
-
-
-                    {/* Public Routes */}
-
-                    <Route
-                        path="/login"
-                        element={
-                            <PublicRoute>
-                                <Login />
-                            </PublicRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/register"
-                        element={
-                            <PublicRoute>
-                                <Register />
-                            </PublicRoute>
-                        }
-                    />
-
-
-                    {/* Admin Protected Routes */}
-
-                    <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-
-    <Route
-        path="/admin/dashboard"
-        element={<AdminDashboard />}
-    />
-
-    <Route
-        path="/admin/projects"
-        element={<Projects />}
-    />
-
-</Route>
-
-
-                    {/* Manager Protected Routes */}
-
-                    <Route element={<ProtectedRoute allowedRoles={["manager"]} />}>
-
-    <Route
-        path="/manager/dashboard"
-        element={<ManagerDashboard />}
-    />
-
-    <Route
-        path="/manager/projects"
-        element={<Projects />}
-    />
-
-</Route>
-
-
-                    {/* Developer Protected Routes */}
-
-                    <Route element={<ProtectedRoute allowedRoles={["developer"]} />}>
-
-    <Route
-        path="/developer/dashboard"
-        element={<DeveloperDashboard />}
-    />
-
-    <Route
-        path="/developer/projects"
-        element={<Projects />}
-    />
-
-</Route>
-
-
-                    {/* Invalid URL Redirect */}
-
-                    <Route
-                        path="*"
-                        element={<Navigate to="/" replace />}
-                    />
-
-                </Routes>
-
-            </AuthProvider>
-
-        </BrowserRouter>
-    );
+    if (loading) return <p className="p-8 text-center">Loading…</p>;
+    return <Navigate to={user ? `/${user.role}/dashboard` : "/login"} replace />;
 }
-
-export default App;
+function PublicRoute({ children }) {
+    const { user, loading } = useAuth();
+    if (loading) return <p className="p-8 text-center">Loading…</p>;
+    return user ? <Navigate to={`/${user.role}/dashboard`} replace /> : children;
+}
+export default function App() {
+    return <BrowserRouter><AuthProvider><NotificationProvider>
+        <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
+        <Routes>
+            <Route path="/" element={<HomeRedirect />} />
+            <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+            <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+            {["admin", "manager", "developer"].map(role => <Route key={role} element={<ProtectedRoute allowedRoles={[role]} />}>
+                <Route path={`/${role}/dashboard`} element={<WorkspaceDashboard />} />
+                <Route path={`/${role}/projects`} element={<Projects />} />
+                <Route path={`/${role}/tasks`} element={<Tasks />} />
+                <Route path={`/${role}/notifications`} element={<NotificationsPage />} />
+                <Route path={`/${role}/${role === "developer" ? "performance" : "analytics"}`} element={<AnalyticsPage />} />
+                {role !== "developer" && <><Route path={`/${role}/team`} element={<TeamPage />} /><Route path={`/${role}/activity`} element={<ActivityPage />} /></>}
+            </Route>)}
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    </NotificationProvider></AuthProvider></BrowserRouter>;
+}

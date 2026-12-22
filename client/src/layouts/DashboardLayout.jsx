@@ -1,3 +1,4 @@
+import { useNotifications } from "../context/NotificationContext";
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -122,6 +123,7 @@ const DashboardLayout = ({
 
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const { unread } = useNotifications();
 
     // Mobile sidebar state
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -131,7 +133,7 @@ const DashboardLayout = ({
 
     const role = user?.role || "developer";
 
-    const menus = menuItems[role] || [];
+    const menus = [...(menuItems[role] || []), ...(role === "manager" ? [{ name: "Activity Logs", icon: Activity, path: "/manager/activity" }] : []), { name: "Notifications", icon: Bell, path: `/${role}/notifications` }];
 
     // Get first letter of user's name
     const initial = user?.name?.charAt(0).toUpperCase() || "U";
@@ -194,7 +196,7 @@ const DashboardLayout = ({
                         <div>
 
                             <h1 className="text-xl font-bold">
-                                ProjectFlow
+                                WorkNest
                             </h1>
 
                             <p className="text-xs text-slate-400">
@@ -234,37 +236,6 @@ const DashboardLayout = ({
                         {menus.map((item) => {
 
                             const Icon = item.icon;
-
-                            // Only Dashboard is enabled for now
-                            const available =
-    item.name === "Dashboard" ||
-    item.path.endsWith("/projects");
-
-                            if (!available) {
-
-                                return (
-
-                                    <button
-                                        key={item.name}
-                                        type="button"
-                                        disabled
-                                        title="Coming soon"
-                                        className="w-full flex items-center
-                                        gap-3 px-4 py-3 rounded-lg
-                                        text-slate-500
-                                        cursor-not-allowed text-left"
-                                    >
-
-                                        <Icon size={20} />
-
-                                        <span className="text-sm">
-                                            {item.name}
-                                        </span>
-
-                                    </button>
-
-                                );
-                            }
 
                             return (
 
@@ -387,21 +358,10 @@ const DashboardLayout = ({
 
                     <div className="flex items-center gap-4">
 
-                        {/* Notification Placeholder */}
-
-                        <button
-                            type="button"
-                            aria-label="Notifications"
-                            title="Notifications coming soon"
-                            disabled
-                            className="text-slate-400 p-2
-                            rounded-lg cursor-not-allowed"
-                        >
-
+                        <button type="button" aria-label={`Notifications, ${unread} unread`} onClick={() => navigate(`/${role}/notifications`)} className="relative text-slate-600 hover:bg-slate-100 p-2 rounded-lg">
                             <Bell size={22} />
-
+                            {unread > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-red-600 text-white text-[10px] min-w-[18px] px-1 py-0.5">{unread > 99 ? "99+" : unread}</span>}
                         </button>
-
 
                         {/* Profile Dropdown */}
 

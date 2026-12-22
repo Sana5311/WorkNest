@@ -69,7 +69,7 @@ const Login = () => {
                     </div>
 
                     <h1 className="text-2xl font-bold">
-                        ProjectFlow
+                        WorkNest
                     </h1>
 
                 </div>
@@ -114,7 +114,7 @@ const Login = () => {
                 </div>
 
                 <p className="text-slate-500 text-sm">
-                    © 2026 ProjectFlow
+                    © 2026 WorkNest
                 </p>
 
             </div>
@@ -138,7 +138,7 @@ const Login = () => {
                         </div>
 
                         <h1 className="text-2xl font-bold">
-                            ProjectFlow
+                            WorkNest
                         </h1>
 
                     </div>
@@ -148,7 +148,7 @@ const Login = () => {
                     </h2>
 
                     <p className="text-slate-500 mt-2">
-                        Sign in to your ProjectFlow account.
+                        Sign in to your WorkNest account.
                     </p>
 
                     <form
